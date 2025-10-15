@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonyLIV Test Automation Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-icon.total { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-icon.passed { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-icon.failed { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); }
+        .stat-icon.running { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+
+        .stat-info h3 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .test-suites {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .test-suites h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .test-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .test-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .test-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-card p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .test-card .test-count {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .test-card button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .test-card button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .test-card button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .test-card.running {
+            border-left-color: #f5576c;
+        }
+
+        .test-card.passed {
+            border-left-color: #38ef7d;
+        }
+
+        .test-card.failed {
+            border-left-color: #f45c43;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-actions {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .quick-actions h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .console {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .console-line {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-left: 3px solid transparent;
+        }
+
+        .console-line.info { color: #4ec9b0; border-left-color: #4ec9b0; }
+        .console-line.success { color: #6a9955; border-left-color: #6a9955; }
+        .console-line.error { color: #f48771; border-left-color: #f48771; }
+        .console-line.warning { color: #dcdcaa; border-left-color: #dcdcaa; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge.new { background: #ffd700; color: #333; }
+        .badge.beta { background: #667eea; color: white; }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .test-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <div class="logo">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                SonyLIV Test Automation Dashboard
+            </h1>
+            <p>Comprehensive Testing Suite for SonyLIV Platform - Click, Run, and Analyze</p>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalTests">100+</h3>
+                    <p>Total Test Cases</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon passed">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="passedTests">0</h3>
+                    <p>Tests Passed</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon failed">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="failedTests">0</h3>
+                    <p>Tests Failed</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon running">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="runningTests">0</h3>
+                    <p>Currently Running</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="runAllTests()">
+                    <i class="fas fa-rocket"></i> Run All Tests
+                </button>
+                <button class="action-btn secondary" onclick="openReport()">
+                    <i class="fas fa-chart-bar"></i> View HTML Report
+                </button>
+                <button class="action-btn secondary" onclick="openUIMode()">
+                    <i class="fas fa-desktop"></i> Open UI Mode
+                </button>
+                <button class="action-btn danger" onclick="stopTests()">
+                    <i class="fas fa-stop"></i> Stop All Tests
+                </button>
+            </div>
+        </div>
+
+        <!-- Test Suites -->
+        <div class="test-suites">
+            <h2><i class="fas fa-vial"></i> Test Suites</h2>
+            <div class="test-grid">
+                <!-- Core Functionality -->
+                <div class="test-card" data-suite="core">
+                    <h3>
+                        <i class="fas fa-home"></i> Core Functionality
+                        <span class="badge new">7 Tests</span>
+                    </h3>
+                    <p>Tests homepage, navigation, search, login modal, content playback, and footer links</p>
+                    <div class="test-count">
+                        <i class="fas fa-check"></i> Basic features validation
+                    </div>
+                    <button onclick="runTest('core')">
+                        <i class="fas fa-play"></i> Run Core Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-core"></div>
+                    </div>
+                </div>
+
+                <!-- Authentication -->
+                <div class="test-card" data-suite="login">
+                    <h3>
+                        <i class="fas fa-user-lock"></i> Authentication
+                        <span class="badge new">10 Tests</span>
+                    </h3>
+                    <p>Login modal, email/password validation, social login, sign up, forgot password flows</p>
+                    <div class="test-count">
+                        <i class="fas fa-shield-alt"></i> Security & access testing
+                    </div>
+                    <button onclick="runTest('login')">
+                        <i class="fas fa-play"></i> Run Auth Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-login"></div>
+                    </div>
+                </div>
+
+                <!-- Content Browsing -->
+                <div class="test-card" data-suite="content">
+                    <h3>
+                        <i class="fas fa-film"></i> Content Browsing
+                        <span class="badge new">11 Tests</span>
+                    </h3>
+                    <p>Search, category navigation, filters, sorting, infinite scroll, carousel interactions</p>
+                    <div class="test-count">
+                        <i class="fas fa-search"></i> Discovery & navigation
+                    </div>
+                    <button onclick="runTest('content')">
+                        <i class="fas fa-play"></i> Run Content Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-content"></div>
+                    </div>
+                </div>
+
+                <!-- Video Playback -->
+                <div class="test-card" data-suite="video">
+                    <h3>
+                        <i class="fas fa-play-circle"></i> Video Playback
+                        <span class="badge new">11 Tests</span>
+                    </h3>
+                    <p>Player controls, quality settings, subtitles, fullscreen, keyboard shortcuts, buffering</p>
+                    <div class="test-count">
+                        <i class="fas fa-video"></i> Player functionality
+                    </div>
+                    <button onclick="runTest('video')">
+                        <i class="fas fa-play"></i> Run Video Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-video"></div>
+                    </div>
+                </div>
+
+                <!-- Subscription -->
+                <div class="test-card" data-suite="subscription">
+                    <h3>
+                        <i class="fas fa-crown"></i> Premium Subscription
+                        <span class="badge new">10 Tests</span>
+                    </h3>
+                    <p>Premium content, subscription plans, payment methods, free trials, cancellation flows</p>
+                    <div class="test-count">
+                        <i class="fas fa-credit-card"></i> Payment & subscriptions
+                    </div>
+                    <button onclick="runTest('subscription')">
+                        <i class="fas fa-play"></i> Run Subscription Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-subscription"></div>
+                    </div>
+                </div>
+
+                <!-- Mobile Responsive -->
+                <div class="test-card" data-suite="mobile-responsive">
+                    <h3>
+                        <i class="fas fa-mobile-alt"></i> Mobile Responsive
+                        <span class="badge beta">15 Tests</span>
+                    </h3>
+                    <p>Mobile navigation, touch gestures, iOS/Android compatibility, tablet layouts</p>
+                    <div class="test-count">
+                        <i class="fas fa-tablet-alt"></i> Cross-device testing
+                    </div>
+                    <button onclick="runTest('mobile-responsive')">
+                        <i class="fas fa-play"></i> Run Mobile Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-mobile-responsive"></div>
+                    </div>
+                </div>
+
+                <!-- Performance -->
+                <div class="test-card" data-suite="performance">
+                    <h3>
+                        <i class="fas fa-tachometer-alt"></i> Performance
+                        <span class="badge beta">11 Tests</span>
+                    </h3>
+                    <p>Page load times, Core Web Vitals, memory usage, network performance, optimization</p>
+                    <div class="test-count">
+                        <i class="fas fa-bolt"></i> Speed & efficiency
+                    </div>
+                    <button onclick="runTest('performance')">
+                        <i class="fas fa-play"></i> Run Performance Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-performance"></div>
+                    </div>
+                </div>
+
+                <!-- Browser Specific -->
+                <div class="test-card" data-suite="chromium">
+                    <h3>
+                        <i class="fab fa-chrome"></i> Chrome Browser
+                        <span class="badge new">All Tests</span>
+                    </h3>
+                    <p>Run all test suites specifically on Google Chrome browser</p>
+                    <div class="test-count">
+                        <i class="fas fa-browser"></i> Chrome-specific testing
+                    </div>
+                    <button onclick="runTest('chromium')">
+                        <i class="fas fa-play"></i> Run Chrome Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-chromium"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Console Output -->
+        <div class="test-suites">
+            <h2><i class="fas fa-terminal"></i> Console Output</h2>
+            <div class="console" id="console">
+                <div class="console-line info">
+                    <i class="fas fa-info-circle"></i> SonyLIV Test Dashboard initialized. Ready to run tests!
+                </div>
+                <div class="console-line info">
+                    <i class="fas fa-check"></i> All test suites loaded successfully
+                </div>
+                <div class="console-line warning">
+                    <i class="fas fa-exclamation-triangle"></i> Click "Run" on any test suite to begin testing
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for detailed results -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        let runningProcesses = new Set();
+
+        function addConsoleLog(message, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            
+            const icon = {
+                'info': 'fa-info-circle',
+                'success': 'fa-check-circle',
+                'error': 'fa-times-circle',
+                'warning': 'fa-exclamation-triangle'
+            }[type] || 'fa-info-circle';
+            
+            line.innerHTML = `<i class="fas ${icon}"></i> ${new Date().toLocaleTimeString()} - ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        async function runTest(suite) {
+            const card = document.querySelector(`[data-suite="${suite}"]`);
+            const button = card.querySelector('button');
+            const progressBar = document.getElementById(`progress-${suite}`);
+            
+            if (runningProcesses.has(suite)) {
+                addConsoleLog(`Test suite "${suite}" is already running`, 'warning');
+                return;
+            }
+
+            button.disabled = true;
+            button.innerHTML = '<div class="spinner"></div> Running...';
+            card.classList.add('running');
+            runningProcesses.add(suite);
+            
+            updateStats();
+            addConsoleLog(`Starting test suite: ${suite}`, 'info');
+            progressBar.style.width = '30%';
+
+            try {
+                const response = await fetch('/run-test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ suite })
+                });
+
+                progressBar.style.width = '70%';
+
+                const result = await response.json();
+                
+                progressBar.style.width = '100%';
+                
+                if (result.success) {
+                    card.classList.remove('running');
+                    card.classList.add('passed');
+                    addConsoleLog(`✓ Test suite "${suite}" completed successfully! Passed: ${result.passed}, Failed: ${result.failed}`, 'success');
+                    updateStatsFromResult(result);
+                } else {
+                    card.classList.remove('running');
+                    card.classList.add('failed');
+                    addConsoleLog(`✗ Test suite "${suite}" failed. Check the report for details.`, 'error');
+                    updateStatsFromResult(result);
+                }
+
+                setTimeout(() => {
+                    progressBar.style.width = '0%';
+                }, 2000);
+
+            } catch (error) {
+                card.classList.remove('running');
+                card.classList.add('failed');
+                addConsoleLog(`Error running test suite "${suite}": ${error.message}`, 'error');
+                progressBar.style.width = '0%';
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-play"></i> Run Tests';
+                runningProcesses.delete(suite);
+                updateStats();
+            }
+        }
+
+        async function runAllTests() {
+            addConsoleLog('Starting all test suites...', 'info');
+            const suites = ['core', 'login', 'content', 'video', 'subscription', 'mobile-responsive', 'performance'];
+            
+            for (const suite of suites) {
+                await runTest(suite);
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            addConsoleLog('All test suites completed!', 'success');
+        }
+
+        async function openReport() {
+            addConsoleLog('Opening HTML test report...', 'info');
+            try {
+                const response = await fetch('/open-report');
+                const result = await response.json();
+                if (result.success) {
+                    addConsoleLog('HTML report opened successfully', 'success');
+                }
+            } catch (error) {
+                addConsoleLog(`Error opening report: ${error.message}`, 'error');
+            }
+        }
+
+        async function openUIMode() {
+            addConsoleLog('Opening Playwright UI Mode...', 'info');
+            try {
+                const response = await fetch('/open-ui');
+                const result = await response.json();
+                if (result.success) {
+                    addConsoleLog('Playwright UI Mode launched', 'success');
+                }
+            } catch (error) {
+                addConsoleLog(`Error opening UI mode: ${error.message}`, 'error');
+            }
+        }
+
+        async function stopTests() {
+            addConsoleLog('Stopping all running tests...', 'warning');
+            try {
+                const response = await fetch('/stop-tests');
+                const result = await response.json();
+                if (result.success) {
+                    addConsoleLog('All tests stopped', 'success');
+                    runningProcesses.clear();
+                    updateStats();
+                }
+            } catch (error) {
+                addConsoleLog(`Error stopping tests: ${error.message}`, 'error');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('runningTests').textContent = runningProcesses.size;
+        }
+
+        function updateStatsFromResult(result) {
+            const currentPassed = parseInt(document.getElementById('passedTests').textContent);
+            const currentFailed = parseInt(document.getElementById('failedTests').textContent);
+            
+            document.getElementById('passedTests').textContent = currentPassed + (result.passed || 0);
+            document.getElementById('failedTests').textContent = currentFailed + (result.failed || 0);
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        // Initial message
+        addConsoleLog('Welcome to SonyLIV Test Automation Dashboard!', 'success');
+        addConsoleLog('Select any test suite and click "Run" to begin testing', 'info');
+    </script>
+</body>
+</html>

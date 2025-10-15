@@ -1,0 +1,45 @@
+{
+  "name": "sonyliv_automation",
+  "version": "1.0.0",
+  "description": "Comprehensive Playwright automation testing for SonyLIV platform",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project='Mobile Chrome'",
+    "test:core": "playwright test tests/sonyliv-core-functionality.spec.ts",
+    "test:login": "playwright test tests/sonyliv-authentication.spec.ts",
+    "test:content": "playwright test tests/sonyliv-content-browsing.spec.ts",
+    "test:video": "playwright test tests/sonyliv-video-playback.spec.ts",
+    "test:subscription": "playwright test tests/sonyliv-subscription.spec.ts",
+    "test:performance": "playwright test tests/sonyliv-performance.spec.ts",
+    "test:mobile-responsive": "playwright test tests/sonyliv-mobile-responsive.spec.ts",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://www.sonyliv.com",
+    "install:browsers": "playwright install",
+    "dashboard": "node dashboard/server.js",
+    "start": "node dashboard/server.js"
+  },
+  "keywords": [
+    "playwright",
+    "automation",
+    "testing",
+    "sonyliv",
+    "e2e"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.7.2"
+  }
+}
