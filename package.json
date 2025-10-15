@@ -12,6 +12,7 @@
     "test:firefox": "playwright test --project=firefox",
     "test:webkit": "playwright test --project=webkit",
     "test:mobile": "playwright test --project='Mobile Chrome'",
+    "test:smoke": "playwright test tests/sonyliv-smoke.spec.ts",
     "test:core": "playwright test tests/sonyliv-core-functionality.spec.ts",
     "test:login": "playwright test tests/sonyliv-authentication.spec.ts",
     "test:content": "playwright test tests/sonyliv-content-browsing.spec.ts",

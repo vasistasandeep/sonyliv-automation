@@ -29,6 +29,7 @@ app.post('/run-test', (req, res) => {
     }
 
     const testCommands = {
+        'smoke': 'npm run test:smoke',
         'core': 'npm run test:core',
         'login': 'npm run test:login',
         'content': 'npm run test:content',

@@ -497,6 +497,24 @@
         <div class="test-suites">
             <h2><i class="fas fa-vial"></i> Test Suites</h2>
             <div class="test-grid">
+                <!-- Smoke Tests (NEW - Quick) -->
+                <div class="test-card" data-suite="smoke" style="border: 2px solid #38ef7d;">
+                    <h3>
+                        <i class="fas fa-bolt"></i> Smoke Tests ⚡
+                        <span class="badge new" style="background: #38ef7d;">5 Tests - QUICK!</span>
+                    </h3>
+                    <p>Fast validation: Homepage, logo, navigation, search, content cards (2-3 minutes)</p>
+                    <div class="test-count">
+                        <i class="fas fa-rocket"></i> Quick health check
+                    </div>
+                    <button onclick="runTest('smoke')" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <i class="fas fa-play"></i> Run Smoke Tests
+                    </button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-smoke"></div>
+                    </div>
+                </div>
+
                 <!-- Core Functionality -->
                 <div class="test-card" data-suite="core">
                     <h3>
